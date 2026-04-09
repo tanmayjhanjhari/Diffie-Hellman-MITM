@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diffie-Hellman MITM Attack</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow mukund-glow"></div>
+  <div class="bg-glow uzair-glow"></div>
+  <div class="bg-glow tanmay-glow" id="tanmayGlow"></div>
+
+  <header>
+    <div class="header-left">
+      <div class="logo-icon">DH</div>
+      <div>
+        <h1>Diffie-Hellman</h1>
+        <span class="subtitle">Man-in-the-Middle Attack Simulator</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="param-badge">p = 23 &nbsp;|&nbsp; g = 5</div>
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusLabel">Secure</span>
+      </div>
+      <button class="btn btn-outline" onclick="generateKeys()">Generate Keys</button>
+      <button class="btn btn-attack" id="attackBtn" onclick="toggleAttack()">
+        <span id="attackBtnLabel">Enable Attack</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- KEY GENERATION PANEL -->
+    <section class="keygen-panel" id="keygenPanel">
+      <div class="keygen-header">
+        <span class="keygen-title">Key Exchange Process</span>
+        <span class="keygen-hint" id="keygenHint">Click "Generate Keys" to begin</span>
+      </div>
+      <div class="keygen-steps" id="keygenSteps">
+        <div class="keygen-empty">No keys generated yet. Press Generate Keys to start.</div>
+      </div>
+    </section>
+
+    <!-- NETWORK VISUALIZER -->
+    <section class="network-section">
+      <div class="network-nodes">
+        <div class="net-node node-mukund" onclick="showKeys('Mukund')">
+          <div class="node-avatar">M</div>
+          <span>Mukund</span>
+          <div class="node-key-display" id="mukund-key-display">—</div>
+        </div>
+        <div class="net-line" id="leftLine">
+          <canvas id="leftLineCanvas" width="200" height="60"></canvas>
+          <div class="line-label" id="leftLineLabel"></div>
+        </div>
+        <div class="net-node node-tanmay" id="tanmayNetNode" style="opacity:0.2; pointer-events:none">
+          <div class="node-avatar">T</div>
+          <span>Tanmay</span>
+          <div class="node-key-display" id="tanmay-key-display">—</div>
+        </div>
+        <div class="net-line" id="rightLine">
+          <canvas id="rightLineCanvas" width="200" height="60"></canvas>
+          <div class="line-label" id="rightLineLabel"></div>
+        </div>
+        <div class="net-node node-uzair" onclick="showKeys('Uzair')">
+          <div class="node-avatar">U</div>
+          <span>Uzair</span>
+          <div class="node-key-display" id="uzair-key-display">—</div>
+        </div>
+      </div>
+      <div class="packet-track" id="packetTrack"></div>
+      <div class="view-keys-row">
+        <button class="btn btn-ghost" onclick="showAllKeys()">View All Keys</button>
+      </div>
+    </section>
+
+    <!-- THREE COLUMNS -->
+    <div class="columns">
+
+      <!-- MUKUND CHAT -->
+      <div class="panel panel-mukund">
+        <div class="panel-header">
+          <div class="panel-avatar avatar-mukund">M</div>
+          <div>
+            <div class="panel-name">Mukund</div>
+            <div class="panel-role">Sender</div>
+          </div>
+          <div class="panel-key-badge" id="mukund-badge">No key</div>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="inputs">
+          <div class="input-row">
+            <input id="mukundInput" placeholder="Mukund's message…" onkeydown="if(event.key==='Enter')sendMessage('Mukund')">
+            <button class="send-btn send-mukund" onclick="sendMessage('Mukund')">Send →</button>
+          </div>
+          <div class="input-row">
+            <input id="uzairInput" placeholder="Uzair's reply…" onkeydown="if(event.key==='Enter')sendMessage('Uzair')">
+            <button class="send-btn send-uzair" onclick="sendMessage('Uzair')">Reply →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTACKER MONITOR (Tanmay) -->
+      <div class="panel panel-tanmay" id="tanmayPanel">
+        <div class="panel-header">
+          <div class="panel-avatar avatar-tanmay">T</div>
+          <div>
+            <div class="panel-name">Tanmay</div>
+            <div class="panel-role">Attacker (MITM)</div>
+          </div>
+          <div class="attack-badge" id="attackBadge">Inactive</div>
+        </div>
+        <div class="tanmay-keys-section" id="tanmayKeysSection">
+          <div class="tkey-card" id="tkey-mt">
+            <div class="tkey-label">Key with Mukund (M-T)</div>
+            <div class="tkey-value">—</div>
+          </div>
+          <div class="tkey-card" id="tkey-tu">
+            <div class="tkey-label">Key with Uzair (T-U)</div>
+            <div class="tkey-value">—</div>
+          </div>
+        </div>
+
+        <!-- INTERCEPT QUEUE — shown when a message is pending -->
+        <div class="intercept-queue" id="interceptQueue">
+          <div class="intercept-empty" id="interceptEmpty">No intercepted messages yet.</div>
+        </div>
+
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <!-- UZAIR received -->
+      <div class="panel panel-uzair">
+        <div class="panel-header">
+          <div class="panel-avatar avatar-uzair">U</div>
+          <div>
+            <div class="panel-name">Uzair</div>
+            <div class="panel-role">Receiver</div>
+          </div>
+          <div class="panel-key-badge" id="uzair-badge">No key</div>
+        </div>
+        <div class="chat-box" id="uzairBox"></div>
+        <div class="uzair-info">
+          <div class="info-note" id="uzairNote">Messages received by Uzair appear here.</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- MODAL -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Keys</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

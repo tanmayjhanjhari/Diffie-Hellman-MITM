@@ -3,7 +3,6 @@
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
 ![Security](https://img.shields.io/badge/focus-cryptography-blue)
 ![Attack](https://img.shields.io/badge/simulation-MITM-red)
-![License](https://img.shields.io/badge/license-MIT-yellow)
 
 ---
 

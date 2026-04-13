@@ -94,6 +94,24 @@
           </div>
           <div class="panel-key-badge" id="mukund-badge">No key</div>
         </div>
+
+        <!-- Mukund Digital Signature Bar -->
+        <div class="sig-bar sig-bar-mukund" id="mukundSigBar">
+          <div class="sig-bar-left">
+            <span class="sig-icon">✍</span>
+            <div>
+              <div class="sig-label">Digital Signature</div>
+              <div class="sig-key-hint" id="mukund-sig-hint">Generate keys first</div>
+            </div>
+          </div>
+          <button class="sig-toggle" id="mukundSigBtn" onclick="toggleSignature('Mukund')">
+            <span class="sig-toggle-track" id="mukundSigTrack">
+              <span class="sig-toggle-thumb"></span>
+            </span>
+            <span class="sig-toggle-label" id="mukundSigLabel">OFF</span>
+          </button>
+        </div>
+
         <div class="chat-box" id="chatBox"></div>
         <div class="inputs">
           <div class="input-row">
@@ -128,7 +146,7 @@
           </div>
         </div>
 
-        <!-- INTERCEPT QUEUE — shown when a message is pending -->
+        <!-- INTERCEPT QUEUE -->
         <div class="intercept-queue" id="interceptQueue">
           <div class="intercept-empty" id="interceptEmpty">No intercepted messages yet.</div>
         </div>
@@ -146,6 +164,24 @@
           </div>
           <div class="panel-key-badge" id="uzair-badge">No key</div>
         </div>
+
+        <!-- Uzair Digital Signature Bar -->
+        <div class="sig-bar sig-bar-uzair" id="uzairSigBar">
+          <div class="sig-bar-left">
+            <span class="sig-icon">✍</span>
+            <div>
+              <div class="sig-label">Digital Signature</div>
+              <div class="sig-key-hint" id="uzair-sig-hint">Generate keys first</div>
+            </div>
+          </div>
+          <button class="sig-toggle" id="uzairSigBtn" onclick="toggleSignature('Uzair')">
+            <span class="sig-toggle-track" id="uzairSigTrack">
+              <span class="sig-toggle-thumb"></span>
+            </span>
+            <span class="sig-toggle-label" id="uzairSigLabel">OFF</span>
+          </button>
+        </div>
+
         <div class="chat-box" id="uzairBox"></div>
         <div class="uzair-info">
           <div class="info-note" id="uzairNote">Messages received by Uzair appear here.</div>
@@ -154,6 +190,16 @@
 
     </div>
   </main>
+
+  <!-- TAMPER WARNING TOAST -->
+  <div id="tamperToast" class="tamper-toast hidden">
+    <div class="tamper-toast-icon">⚠</div>
+    <div class="tamper-toast-body">
+      <div class="tamper-toast-title">⚠ Signature Verification FAILED</div>
+      <div class="tamper-toast-msg" id="tamperToastMsg"></div>
+    </div>
+    <button class="tamper-toast-close" onclick="closeToast()">✕</button>
+  </div>
 
   <!-- MODAL -->
   <div id="modal" class="modal-overlay hidden">
